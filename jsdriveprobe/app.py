@@ -25,6 +25,7 @@ gi.require_version('Gdk', '4.0')
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hdsinstall  # noqa: E402
 import hdsparse  # noqa: E402
 import i18n  # noqa: E402
 import smartbackend  # noqa: E402
@@ -155,8 +156,13 @@ class Runner:
 
     def binary(self, conf):
         cands = []
-        if conf.get('binary'):
-            cands.append(conf['binary'])
+        user = (conf.get('binary') or '').strip().strip('"\'')
+        if user:
+            user = os.path.expandvars(os.path.expanduser(user))
+            if os.path.isdir(user):  # Ordner angegeben: HDSentinel darin suchen
+                cands += [os.path.join(user, 'HDSentinel'), os.path.join(user, 'hdsentinel')]
+            else:
+                cands.append(user)
         dirs = os.environ.get('PATH', '').split(os.pathsep) + ['/usr/local/sbin', '/usr/local/bin',
                                                                '/opt/hdsentinel', '/opt/HDSentinel']
         for p in dirs:
@@ -391,6 +397,115 @@ class MainWindow(Gtk.ApplicationWindow):
         b.set_tooltip_text(_('Werte und Bewertung von HDSentinel') if ok else
                            _('HDSentinel ist nicht installiert (optional). Download: Hilfe → HDSentinel herunterladen'))
 
+    def install_hds(self):
+        """HDSentinel auf Wunsch von der Herstellerseite laden und fuer den Benutzer einrichten."""
+        dest = os.path.join(DATA_DIR, 'hdsentinel')
+        d = Gtk.AlertDialog()
+        d.set_message(_('HDSentinel herunterladen und einrichten'))
+        if not hdsinstall.arch():
+            d.set_detail(_('Für diese Prozessorarchitektur gibt es keine automatische Einrichtung. '
+                           'Bitte die passende Version von der Download-Seite laden.'))
+            d.set_buttons([_('Zur Download-Seite'), _('Schließen')])
+            d.set_cancel_button(1)
+            d.choose(self, None, lambda dlg, res: self._hds_site_if(dlg, res, 0))
+            return
+        d.set_detail(_(i18n.key('JSDriveProbe lädt die Linux-Konsolenversion')).format(
+            url=hdsinstall.PAGE, dest=dest))
+        d.set_buttons([_('Herunterladen und einrichten'), _('Zur Download-Seite'), _('Abbrechen')])
+        d.set_cancel_button(2)
+
+        def done(dlg, res):
+            try:
+                n = dlg.choose_finish(res)
+            except GLib.Error:
+                return
+            if n == 0:
+                self._do_install_hds(dest)
+            elif n == 1:
+                self.open_hds_site()
+        d.choose(self, None, done)
+
+    def check_hds_update(self):
+        """Auf Knopfdruck: fragt die Herstellerseite nach der neuesten Version (kein automatischer Abruf)."""
+        installed = self.hds_version() if self.hds_available() else ''
+        self.log(_('Suche nach neuerer HDSentinel-Version …'))
+
+        def work():
+            try:
+                res = hdsinstall.latest()
+                err = None
+            except Exception as e:
+                res = None
+                err = str(e) or e.__class__.__name__
+            GLib.idle_add(finished, res, err)
+
+        def finished(res, err):
+            if err:
+                msg = (_('Für diese Prozessorarchitektur gibt es keine automatische Einrichtung.')
+                       if err == 'unsupported-arch' else err)
+                self.error(_('Update-Prüfung fehlgeschlagen'),
+                           _(i18n.key('Die Herstellerseite konnte nicht ausgewertet')).format(err=msg, url=hdsinstall.PAGE))
+                return False
+            url, ver = res
+            cur, new = hdsinstall.ver_key(installed), hdsinstall.ver_key(ver)
+            if cur and new and new <= cur:
+                self.error(_('HDSentinel ist aktuell'),
+                           _('Installiert: {a}\nNeueste Version auf der Herstellerseite: {b}').format(a=installed, b=ver))
+                return False
+            d = Gtk.AlertDialog()
+            d.set_message(_('Neuere HDSentinel-Version verfügbar'))
+            d.set_detail(_(i18n.key('Installiert: {a}\nVerfügbar')).format(a=installed or '–', b=ver, url=url,
+                                                                           dest=os.path.join(DATA_DIR, 'hdsentinel')))
+            d.set_buttons([_('Herunterladen und einrichten'), _('Abbrechen')])
+            d.set_cancel_button(1)
+
+            def done(dlg, r):
+                try:
+                    if dlg.choose_finish(r) == 0:
+                        self._do_install_hds(os.path.join(DATA_DIR, 'hdsentinel'))
+                except GLib.Error:
+                    pass
+            d.choose(self, None, done)
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
+    def _hds_site_if(self, dlg, res, want):
+        try:
+            if dlg.choose_finish(res) == want:
+                self.open_hds_site()
+        except GLib.Error:
+            pass
+
+    def _do_install_hds(self, dest):
+        self.log(_('HDSentinel wird heruntergeladen …'))
+        self.set_title(meta.NAME + ' – ' + _('HDSentinel wird heruntergeladen …'))
+
+        def work():
+            try:
+                path, url = hdsinstall.install(dest)
+                err = None
+            except Exception as e:  # Netzwerk-, ZIP- oder Dateifehler
+                path = url = None
+                err = str(e) or e.__class__.__name__
+            GLib.idle_add(finished, path, url, err)
+
+        def finished(path, url, err):
+            self.set_title(meta.NAME)
+            if err:
+                self.log(_('HDSentinel-Download fehlgeschlagen: ') + err)
+                self.error(_('Download fehlgeschlagen'),
+                           _(i18n.key('Der Download oder das Einrichten ist fehlgeschlagen')).format(
+                               err=err, url=hdsinstall.PAGE))
+                return False
+            self.conf['binary'] = path
+            save_json(CONF_FILE, self.conf)
+            self.update_hds_availability()
+            self.log(_('HDSentinel eingerichtet: ') + path)
+            self.error(_('HDSentinel eingerichtet'),
+                       _(i18n.key('HDSentinel wurde geladen und eingerichtet')).format(path=path, url=url))
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
     def open_hds_site(self):
         try:
             Gio.AppInfo.launch_default_for_uri(meta.HDSENTINEL_URL, None)
@@ -416,16 +531,19 @@ class MainWindow(Gtk.ApplicationWindow):
         d = Gtk.AlertDialog()
         d.set_message(_('HDSentinel ist optional'))
         d.set_detail(_(i18n.key('JSDriveProbe arbeitet auch ohne')).format(url=meta.HDSENTINEL_URL))
-        d.set_buttons([_('Zur Download-Seite'), _('Schließen')])
-        d.set_cancel_button(1)
+        d.set_buttons([_('Herunterladen und einrichten'), _('Zur Download-Seite'), _('Schließen')])
+        d.set_cancel_button(2)
 
         def done(dlg, res):
             self._hint_open = False
             try:
-                if dlg.choose_finish(res) == 0:
-                    self.open_hds_site()
+                n = dlg.choose_finish(res)
             except GLib.Error:
-                pass
+                return
+            if n == 0:
+                self.install_hds()
+            elif n == 1:
+                self.open_hds_site()
         d.choose(self, None, done)
         self.conf['hds_hint_shown'] = True
         save_json(CONF_FILE, self.conf)
@@ -455,7 +573,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self._act('save_mht', lambda: self.save_report('mht'))
         self._act('save_xml', lambda: self.save_report('xml'))
         self._act('about', self.about)
-        self._act('hds_site', self.open_hds_site)
+        self._act('hds_site', self.install_hds)
         self._act('help', self.help_dialog, 'F1')
         self._act('autorefresh', self.toggle_auto, state=bool(self.conf['interval']))
         a = Gio.SimpleAction.new_stateful('backend', GLib.VariantType('s'),
@@ -1412,6 +1530,19 @@ class MainWindow(Gtk.ApplicationWindow):
         hint = Gtk.Label(xalign=0, wrap=True, label=_(i18n.key('HDSentinel ist nicht installiert bzw.')))
         hint.add_css_class('warnhint')
         g.attach(hint, 0, 5, 2, 1)
+        vrow = Gtk.Box(spacing=10)
+        vlabel = Gtk.Label(xalign=0, hexpand=True,
+                           label=_('Installierte HDSentinel-Version: ') + (self.hds_version() if self.hds_available() else '–'))
+        vbtn = Gtk.Button(label=_('Auf neuere Version prüfen'))
+        vrow.append(vlabel)
+        vrow.append(vbtn)
+        g.attach(vrow, 0, 6, 2, 1)
+
+        def check_update(*a):
+            vbtn.set_sensitive(False)
+            win.close()
+            self.check_hds_update()
+        vbtn.connect('clicked', check_update)
 
         def hds_ok_for(text):
             return bool(self.runner.binary(dict(self.conf, binary=text.strip())))
@@ -1427,7 +1558,7 @@ class MainWindow(Gtk.ApplicationWindow):
         o.add_css_class('suggested-action')
         bb.append(c)
         bb.append(o)
-        g.attach(bb, 0, 6, 2, 1)
+        g.attach(bb, 0, 7, 2, 1)
         c.connect('clicked', lambda *a: win.close())
 
         def save(*a):

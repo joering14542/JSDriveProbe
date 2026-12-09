@@ -10,7 +10,7 @@ Zwei Datenquellen, per Knopfdruck umschaltbar:
 * **Eigene Werte** – auf Basis von `smartctl`. Die Gesundheit wird *auf Basis der ausgelesenen Werte berechnet*;
   zusätzliche Auffälligkeiten, die HDSentinel nicht meldet, werden hervorgehoben und mit einer Empfehlung versehen.
 
-> **Status: frühe Testversion (0.2.1).** Rückmeldungen und Berichte zu nicht erkannten Laufwerken sind willkommen.
+> **Status: frühe Testversion (0.2.2).** Rückmeldungen und Berichte zu nicht erkannten Laufwerken sind willkommen.
 >
 > JSDriveProbe ist ein unabhängiges, inoffizielles Projekt und nicht mit H.D.S. Hungary verbunden.
 > Die berechneten Prozentwerte sind eine Heuristik und **kein Ersatz für Datensicherung**.

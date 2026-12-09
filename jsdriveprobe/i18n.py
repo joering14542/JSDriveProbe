@@ -352,3 +352,56 @@ EN.update({
     'Gespeicherten Bericht (Text) laden': 'Load saved report (text)',
     'Gespeicherten Bericht ansehen (offline)': 'View saved report (offline)',
 })
+
+
+EN.update({
+    'HDSentinel herunterladen und einrichten': 'Download and set up HDSentinel',
+    'Herunterladen und einrichten': 'Download and set up',
+    'Abbrechen': 'Cancel',
+    'HDSentinel wird heruntergeladen …': 'Downloading HDSentinel …',
+    'HDSentinel-Download fehlgeschlagen: ': 'HDSentinel download failed: ',
+    'HDSentinel eingerichtet: ': 'HDSentinel set up: ',
+    'HDSentinel eingerichtet': 'HDSentinel set up',
+    'Download fehlgeschlagen': 'Download failed',
+    'Für diese Prozessorarchitektur gibt es keine automatische Einrichtung. '
+    'Bitte die passende Version von der Download-Seite laden.':
+        'There is no automatic setup for this processor architecture. '
+        'Please download the matching version from the download page.',
+    'JSDriveProbe lädt die Linux-Konsolenversion von HDSentinel von der Herstellerseite (hdsentinel.com, '
+    'siehe {url}), entpackt sie nach\n\n{dest}\n\nund trägt den Pfad in den Einstellungen ein. '
+    'Dafür sind keine Administratorrechte nötig. HDSentinel ist ein Produkt von H.D.S. und nicht Teil von '
+    'JSDriveProbe; es gelten die Bedingungen des Herstellers.':
+        'JSDriveProbe downloads the Linux console edition of HDSentinel from the vendor\'s site '
+        '(hdsentinel.com, see {url}), unpacks it to\n\n{dest}\n\nand stores the path in the settings. '
+        'No administrator rights are needed for this. HDSentinel is a product of H.D.S. and not part of '
+        'JSDriveProbe; the vendor\'s terms apply.',
+    'Der Download oder das Einrichten ist fehlgeschlagen:\n\n{err}\n\n'
+    'Du kannst die Datei auch manuell von {url} laden.':
+        'The download or setup failed:\n\n{err}\n\nYou can also download the file manually from {url}.',
+    'HDSentinel wurde geladen und eingerichtet:\n\n{path}\n\nQuelle: {url}\n\n'
+    'Der Pfad ist gespeichert; „HDSentinel-Werte“ ist jetzt wählbar. Bei dieser Datei fragt das Programm '
+    'für Administratorrechte nach dem sudo-Passwort. Ohne Passwortabfrage: Datei nach '
+    '/usr/local/sbin/HDSentinel kopieren (Eigentümer root) und  install.sh --sudo-user  ausführen.':
+        'HDSentinel was downloaded and set up:\n\n{path}\n\nSource: {url}\n\n'
+        'The path is saved; "HDSentinel values" can now be selected. For this file the program asks for the '
+        'sudo password when administrator rights are needed. Without a password prompt: copy the file to '
+        '/usr/local/sbin/HDSentinel (owner root) and run  install.sh --sudo-user.',
+})
+
+
+EN.update({
+    'Installierte HDSentinel-Version: ': 'Installed HDSentinel version: ',
+    'Auf neuere Version prüfen': 'Check for newer version',
+    'Suche nach neuerer HDSentinel-Version …': 'Looking for a newer HDSentinel version …',
+    'Update-Prüfung fehlgeschlagen': 'Update check failed',
+    'Die Herstellerseite konnte nicht ausgewertet werden:\n\n{err}\n\nSeite: {url}':
+        'The vendor page could not be evaluated:\n\n{err}\n\nPage: {url}',
+    'HDSentinel ist aktuell': 'HDSentinel is up to date',
+    'Installiert: {a}\nNeueste Version auf der Herstellerseite: {b}':
+        'Installed: {a}\nLatest version on the vendor page: {b}',
+    'Neuere HDSentinel-Version verfügbar': 'Newer HDSentinel version available',
+    'Installiert: {a}\nVerfügbar: {b}\n\nQuelle: {url}\n\nDie neue Version wird nach {dest} geladen und dort '
+    'als Pfad eingetragen; die bisherige Datei bleibt unangetastet.':
+        'Installed: {a}\nAvailable: {b}\n\nSource: {url}\n\nThe new version is downloaded to {dest} and '
+        'set as the path; the existing file is left untouched.',
+})

@@ -13,7 +13,7 @@ Two data sources, switchable with one click:
 
 German and English user interface (HDSentinel's own messages stay in English).
 
-> **Status: early test version (0.2.1).** Feedback and reports for unsupported drives are welcome.
+> **Status: early test version (0.2.2).** Feedback and reports for unsupported drives are welcome.
 >
 > JSDriveProbe is an independent, unofficial project. It is not affiliated with H.D.S. Hungary.
 > Health percentages of the own analysis are a heuristic and **no substitute for backups**.
@@ -42,7 +42,7 @@ sudo dnf install python3-gobject gtk4 python3-cairo smartmontools
 
 JSDriveProbe is fully functional without HDSentinel (own analysis based on `smartctl`). If you want to compare with the
 original values, download the free Linux console edition from the vendor:
-<https://www.hdsentinel.com/hard_disk_sentinel_linux.php> (also reachable via *Help → Download HDSentinel*).
+<https://www.hdsentinel.com/hard_disk_sentinel_linux.php> (or let JSDriveProbe do it: *Help → Download HDSentinel* downloads the ZIP on request, unpacks it to `~/.local/share/jsdriveprobe/hdsentinel/` and remembers the path; no root needed, sudo password is then asked when required).
 It is **not** part of this package and has its own license.
 
 ```bash
