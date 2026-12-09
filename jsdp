@@ -1,0 +1,4 @@
+#!/bin/sh
+# JSDriveProbe launcher (follows symlinks, e.g. /usr/local/bin/jsdp)
+d=$(dirname "$(readlink -f "$0")")
+exec python3 "$d/jsdriveprobe/app.py" "$@"

@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# JSDriveProbe: read-only SMART query helper (runs smartctl -x -j).
+# Usage: jsdp-smart-probe scan | <device> [smartctl-type]
+# Install root-owned, mode 0755 (see install.sh). Validates all arguments so that it is
+# safe to allow via sudo (NOPASSWD).
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+SC=/usr/sbin/smartctl
+[ -x "$SC" ] || SC=/usr/bin/smartctl
+if [ "$1" = scan ]; then exec "$SC" --scan-open -j; fi
+dev="$1"; typ="$2"
+[[ "$dev" =~ ^/dev/(sd[a-z]{1,2}|nvme[0-9]{1,2}(n[0-9]{1,2})?)$ ]] || { echo "invalid device" >&2; exit 2; }
+if [ -n "$typ" ]; then
+  [[ "$typ" =~ ^(auto|sat|sat,12|sat,16|scsi|nvme|usbjmicron|usbsunplus|usbcypress|usbprolific|sntjmicron|sntasmedia|sntrealtek|ata)$ ]] || { echo "invalid type" >&2; exit 2; }
+  exec "$SC" -x -j -d "$typ" "$dev"
+fi
+exec "$SC" -x -j "$dev"

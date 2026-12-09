@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=JSDriveProbe
+GenericName=Drive health monitor
+GenericName[de]=Laufwerksüberwachung
+Comment=Check drive health and S.M.A.R.T. values (smartctl / HDSentinel)
+Comment[de]=Laufwerke und S.M.A.R.T.-Werte prüfen (smartctl / HDSentinel)
+Exec=jsdp
+Icon=jsdriveprobe
+Terminal=false
+Categories=System;Monitor;HardwareSettings;
+Keywords=smart;disk;ssd;nvme;hdd;health;hdsentinel;smartctl;
+StartupWMClass=io.github.joering14542.JSDriveProbe
