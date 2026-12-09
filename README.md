@@ -13,7 +13,7 @@ Two data sources, switchable with one click:
 
 German and English user interface (HDSentinel's own messages stay in English).
 
-> **Status: early test version (0.2.2).** Feedback and reports for unsupported drives are welcome.
+> **Status: early test version (0.2.3).** Feedback and reports for unsupported drives are welcome.
 >
 > JSDriveProbe is an independent, unofficial project. It is not affiliated with H.D.S. Hungary.
 > Health percentages of the own analysis are a heuristic and **no substitute for backups**.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 – 2026-12-09
+- Password dialog text now matches the active data source; the "HDSentinel is optional" hint no longer appears on top of it.
+- Clear bilingual message when no graphical display is reachable (e.g. started via su/ssh from another session).
+- Fix: with a password-free sudo rule for the helper present (`--sudo-user`), a later-installed HDSentinel (e.g. in the user folder)
+  failed with "sudo: a password is required" instead of asking for the password. The sudo check now looks at the rule that really
+  matches the command (`sudo -ll`), and a late "password required" error from sudo opens the password dialog and retries.
+
 ## 0.2.2 – 2026-12-09
 - *Help → Download HDSentinel* now offers to download the matching HDSentinel ZIP (x64 / armv8) from hdsentinel.com on request,
   unpacks it to `~/.local/share/jsdriveprobe/hdsentinel/` (executable, no root needed) and stores the path automatically.

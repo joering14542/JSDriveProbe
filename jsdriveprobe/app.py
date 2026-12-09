@@ -179,14 +179,18 @@ class Runner:
                     return c
         return None
 
-    def needs_password(self, binp=None):
-        self._probe = binp
+    def needs_password(self, argv=None):
+        """True, wenn sudo fuer genau diesen Aufruf ein Passwort verlangt.
+
+        sudo -l allein taugt nicht: Sobald irgendeine NOPASSWD-Regel existiert (z.B. fuer den Helfer),
+        meldet es Erfolg ohne Passwort. Die ausfuehrliche Ausgabe (-ll) nennt dagegen fuer die
+        tatsaechlich passende Regel '!authenticate', wenn kein Passwort noetig ist."""
         if os.geteuid() == 0:
             return False
         try:
-            # sudo -n -l <Programm> klappt auch bei einer auf dieses Programm beschraenkten NOPASSWD-Regel
-            probe = ['sudo', '-n', '-l'] + ([self._probe] if getattr(self, '_probe', None) else [])
-            return subprocess.run(probe, capture_output=True, timeout=10).returncode != 0
+            env = dict(os.environ, LC_ALL='C')
+            r = subprocess.run(['sudo', '-n', '-ll'] + list(argv or []), capture_output=True, timeout=10, env=env)
+            return not (r.returncode == 0 and b'!authenticate' in r.stdout)
         except Exception:
             return True
 
@@ -524,6 +528,9 @@ class MainWindow(Gtk.ApplicationWindow):
 
     def first_run_hint(self, force=False):
         if self.hds_available() or self.offline or getattr(self, '_hint_open', False):
+            return False
+        if getattr(self, '_pw_open', False):  # nicht gleichzeitig mit dem Passwortdialog
+            GLib.timeout_add(1500, self.first_run_hint, force)
             return False
         if self.conf.get('hds_hint_shown') and not force:
             return False
@@ -896,15 +903,19 @@ class MainWindow(Gtk.ApplicationWindow):
         return ['-' + mode, lst]
 
     # ---------------- Authentifizierung
-    def with_auth(self, fn):
-        if os.geteuid() == 0 or self.runner.password is not None or not self.runner.needs_password(self.probe_path()):
+    def with_auth(self, fn, argv=None):
+        if os.geteuid() == 0 or self.runner.password is not None or not self.runner.needs_password(
+                argv or self.probe_argv()):
             fn()
             return
         self.password_dialog(fn)
 
     def password_dialog(self, fn, msg=None):
-        msg = msg or _('HDSentinel benötigt Administratorrechte (sudo).')
+        msg = msg or (_('Das Lesen der Laufwerksdaten benötigt Administratorrechte (sudo).') if self.smart_mode()
+                      else _('HDSentinel benötigt Administratorrechte (sudo).'))
         win = Gtk.Window(title=_('Passwort erforderlich'), modal=True, transient_for=self)
+        self._pw_open = True
+        win.connect('close-request', lambda *a: setattr(self, '_pw_open', False))
         win.set_default_size(380, 140)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         for s in ('top', 'bottom', 'start', 'end'):
@@ -961,8 +972,11 @@ class MainWindow(Gtk.ApplicationWindow):
     def smart_mode(self):
         return self.conf.get('backend') == 'smartctl'
 
-    def probe_path(self):
-        return smartbackend.exec_path() if self.smart_mode() else self.runner.binary(self.conf)
+    def probe_argv(self):
+        """Typischer sudo-Aufruf der aktuellen Datenquelle (fuer die Passwortpruefung)."""
+        if self.smart_mode():
+            return smartbackend.probe_argv('/dev/null', '')
+        return [self.runner.binary(self.conf), '-dump'] + self.dev_args()
 
     def refresh_smartctl(self):
         if not smartbackend.exec_path():
@@ -1018,8 +1032,14 @@ class MainWindow(Gtk.ApplicationWindow):
         if 'Physical Disk Information' not in out:
             self.log(_('Keine Laufwerksdaten erhalten (Rückgabecode {rc}).').format(rc=rc))
             self.set_status(_('Fehler beim Lesen der Laufwerksdaten.'))
-            if self.runner.password is not None and 'sudo' in err.lower():
+            low = err.lower()
+            if self.runner.password is not None and 'sudo' in low:
                 self.runner.password = None
+            if self.runner.password is None and 'sudo' in low and os.geteuid() != 0 and \
+                    any(w in low for w in ('password', 'passwort', 'terminal')):
+                # sudo wollte doch ein Passwort: nachfragen und danach erneut versuchen
+                self.password_dialog(self.refresh)
+                return
             self.error(_('Keine Laufwerksdaten'), (err or out or _('Keine Ausgabe von HDSentinel.'))[:600])
             return
         self.last_raw = out
@@ -1426,7 +1446,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 self.set_status(_('Bericht gespeichert: ') + path if ok else _('Bericht konnte nicht erzeugt werden.'))
                 if not ok:
                     self.error(_('Bericht fehlgeschlagen'), err or _('Keine Datei erzeugt.'))
-            self.with_auth(go)
+            self.with_auth(go, ['sh', '-c', 'true'])
         dlg.save(self, None, chosen)
 
     def aam_dialog(self):
@@ -1493,7 +1513,7 @@ class MainWindow(Gtk.ApplicationWindow):
                     GLib.idle_add(lambda: (res.set_text((out or err or _('Fertig (Code {rc})').format(rc=rc)).strip()[:400]),
                                            self.log('AAM: ' + (out or err).strip()[:300]), self.refresh()))
                 threading.Thread(target=work, daemon=True).start()
-            self.with_auth(go)
+            self.with_auth(go, [binp, '-setaam', drive, lvl])
         apply_.connect('clicked', do_apply)
         win.present()
 
@@ -1669,6 +1689,13 @@ def main():
               f'Aufruf: {meta.CMD} [--file REPORT.txt] [--version]\n'
               '  --file REPORT.txt   gespeicherten Bericht offline anzeigen')
         return
+    if Gdk.Display.get_default() is None:
+        sys.stderr.write(
+            f'{meta.NAME}: keine grafische Oberfläche erreichbar / no graphical display available.\n'
+            'Das Programm muss in der Desktop-Sitzung des angemeldeten Benutzers gestartet werden (nicht per su/ssh '
+            'aus einer fremden Sitzung).\n'
+            'Start it inside the desktop session of the logged-in user (not via su/ssh from another session).\n')
+        sys.exit(1)
     msg = meta.gtk_message(Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version())
     if msg:
         sys.stderr.write(msg + '\n')

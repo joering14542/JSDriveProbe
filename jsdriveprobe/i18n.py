@@ -405,3 +405,5 @@ EN.update({
         'Installed: {a}\nAvailable: {b}\n\nSource: {url}\n\nThe new version is downloaded to {dest} and '
         'set as the path; the existing file is left untouched.',
 })
+
+EN['Das Lesen der Laufwerksdaten benötigt Administratorrechte (sudo).'] = 'Reading the drive data needs administrator rights (sudo).'
