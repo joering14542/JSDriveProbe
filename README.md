@@ -18,6 +18,14 @@ German and English user interface (HDSentinel's own messages stay in English).
 > JSDriveProbe is an independent, unofficial project. It is not affiliated with H.D.S. Hungary.
 > Health percentages of the own analysis are a heuristic and **no substitute for backups**.
 
+## Screenshots
+
+![Overview of a healthy NVMe drive](docs/screenshot-nvme-en.png)
+![Additional findings with recommendations](docs/screenshot-findings-en.png)
+![S.M.A.R.T. table with highlighted rows](docs/screenshot-smart-en.png)
+
+*(Demo data. Try it yourself: `jsdp --file docs/demo/demo_en.txt`)*
+
 ## Requirements
 
 Python 3, GTK 4 with PyGObject and pycairo, `smartmontools`, `sudo`.

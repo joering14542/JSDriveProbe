@@ -1,0 +1,163 @@
+  -- General Information --
+
+   Application Information
+   -------------------------
+    Installed Version . . . . . . . . . . . . . . : smartctl 7.4 (eigene Auswertung)
+    Current Date And Time . . . . . . . . . . . . : 09-12-26 13:26:30
+
+   Computer Information
+   ----------------------
+    Computer Name . . . . . . . . . . . . . . . . : demo-pc
+
+   System Information
+   --------------------
+    OS Version . . . . . . . . . . . . . . . . . . : Linux : 6.12.121+deb13-amd64
+
+
+  -- Physical Disk Information - Disk: #0: DEMO NVMe 1TB --
+
+   Hard Disk Summary
+   -------------------
+    Hard Disk Number . . . . . . . . . . . . . . . : 0
+    Hard Disk Device . . . . . . . . . . . . . . . : /dev/nvme0
+    Interface . . . . . . . . . . . . . . . . . . : NVMe
+    Hard Disk Model ID . . . . . . . . . . . . . . : DEMO NVMe 1TB
+    Firmware Revision . . . . . . . . . . . . . . : 1.0
+    Hard Disk Serial Number . . . . . . . . . . . : DEMO-SN-0002
+    Total Size . . . . . . . . . . . . . . . . . . : 953869 MB
+    Current Temperature . . . . . . . . . . . . . : 36 °C (97 °F)
+    Maximum Temperature (during Entire Lifespan) . : 36 °C (97 °F)
+    Power On Time . . . . . . . . . . . . . . . . : 87 days, 12 hours
+    Estimated Remaining Lifetime . . . . . . . . . : more than 1000 days
+    Lifetime Writes . . . . . . . . . . . . . . . : 2.79 TB
+    Health . . . . . . . . . . . . . . . . . . . . : ###################- 97 % (Excellent)
+    Performance . . . . . . . . . . . . . . . . . : #################### 100 % (Excellent)
+
+    Der Zustand der SSD ist PERFEKT. Es wurden keine problematischen oder schwachen Sektoren gefunden.
+    Gesundheit und Leistung wurden auf Basis der ausgelesenen Werte berechnet (smartctl-Backend): Available Spare (Percent), Percentage Used
+    Keine Maßnahmen erforderlich.
+
+   Properties
+   ----------
+    S.M.A.R.T. Gesamtstatus . . . . . . . . . . . : PASSED
+
+   S.M.A.R.T.
+   ------------
+Attribute                                                     Threshold              Value
+Critical Warning                                                                         0
+Composite Temperature (Celsius)                                                         36
+Available Spare (Percent)                                                              100
+Available Spare Threshold                                                               10
+Percentage Used                                                                          3
+Data Units Read (512000 Bytes)                                                   9,000,000
+Data Units Written (512000 Bytes)                                                6,000,000
+Power Cycles                                                                           120
+Power On Hours                                                                       2,100
+Unsafe Shutdowns                                                                         4
+Media and Data Integrity Errors                                                          0
+
+
+  -- Physical Disk Information - Disk: #1: DEMO SATA SSD 500 --
+
+   Hard Disk Summary
+   -------------------
+    Hard Disk Number . . . . . . . . . . . . . . . : 1
+    Hard Disk Device . . . . . . . . . . . . . . . : /dev/sda
+    Interface . . . . . . . . . . . . . . . . . . : S-ATA
+    Hard Disk Model ID . . . . . . . . . . . . . . : DEMO SATA SSD 500
+    Firmware Revision . . . . . . . . . . . . . . : R1
+    Hard Disk Serial Number . . . . . . . . . . . : DEMO-SN-0003
+    Total Size . . . . . . . . . . . . . . . . . . : 476940 MB
+    Current Temperature . . . . . . . . . . . . . : 33 °C (91 °F)
+    Maximum Temperature (during Entire Lifespan) . : 33 °C (91 °F)
+    Power On Time . . . . . . . . . . . . . . . . : 379 days, 4 hours
+    Estimated Remaining Lifetime . . . . . . . . . : more than 1000 days
+    Health . . . . . . . . . . . . . . . . . . . . : ###################- 94 % (Excellent)
+    Performance . . . . . . . . . . . . . . . . . : #################### 100 % (Excellent)
+
+    Der Zustand der SSD ist PERFEKT. Es wurden keine problematischen oder schwachen Sektoren gefunden.
+    Gesundheit und Leistung wurden auf Basis der ausgelesenen Werte berechnet (smartctl-Backend): #177 Wear Leveling Count
+    Keine Maßnahmen erforderlich.
+
+   ATA Information
+   ---------------
+    Logical Sector Size . . . . . . . . . . . . . : 512
+    Nominal Media Rotation Rate . . . . . . . . . : Non-rotating Media (SSD)
+
+   ATA Features
+   ------------
+    S.M.A.R.T. . . . . . . . . . . . . . . . . . . : Not supported, Disabled
+
+   S.M.A.R.T. Details
+   ------------------
+    Overall Health Self-assessment . . . . . . . . : PASSED
+    Short Self-test . . . . . . . . . . . . . . . : Not supported
+
+   S.M.A.R.T.
+   ------------
+No.  Attribute                  Thre.. Value  Worst  Data                Status                  Flags
+9    Power On Hours             0      100    100    00000000238C        OK (Always passing)     
+12   Power Cycle Count          0      100    100    000000000190        OK (Always passing)     
+177  Wear Leveling Count        0      94     94     00000000003C        OK (Always passing)     
+194  Temperature Celsius        0      67     60     000000000021        OK (Always passing)     
+
+
+  -- Physical Disk Information - Disk: #2: DEMO HDD 2000 --
+
+   Hard Disk Summary
+   -------------------
+    Hard Disk Number . . . . . . . . . . . . . . . : 2
+    Hard Disk Device . . . . . . . . . . . . . . . : /dev/sdc
+    Interface . . . . . . . . . . . . . . . . . . : USB / ATA (sat)
+    Hard Disk Model ID . . . . . . . . . . . . . . : DEMO HDD 2000
+    Firmware Revision . . . . . . . . . . . . . . : CC45
+    Hard Disk Serial Number . . . . . . . . . . . : DEMO-SN-0001
+    Total Size . . . . . . . . . . . . . . . . . . : 1907729 MB
+    Current Temperature . . . . . . . . . . . . . : 41 °C (106 °F)
+    Maximum Temperature (during Entire Lifespan) . : 41 °C (106 °F)
+    Power On Time . . . . . . . . . . . . . . . . : 1591 days, 16 hours
+    Health . . . . . . . . . . . . . . . . . . . . : #############------- 65 % (Fair)
+    Performance . . . . . . . . . . . . . . . . . : #################### 100 % (Excellent)
+
+    Der Zustand des Laufwerks ist MÄSSIG. Es treten Probleme auf, die beobachtet werden sollten.
+    Gesundheit und Leistung wurden auf Basis der ausgelesenen Werte berechnet (smartctl-Backend): #5 Reallocated Sector Count, #197 Current Pending Sector Count
+    Hinweis: #5 Reallocated Sector Count: Rohwert 24 (fließt in die Bewertung ein) – Empfehlung: Wichtige Daten jetzt sichern. Das Laufwerk hat defekte Speicherbereiche durch Reserve ersetzt. Wert beobachten: Bleibt er stabil, ist das tragbar; steigt er weiter, Laufwerk austauschen.
+    Hinweis: #197 Current Pending Sector Count: Rohwert 3 (fließt in die Bewertung ein) – Empfehlung: Wichtige Daten jetzt sichern. Instabile Sektoren warten auf Neuzuordnung. Kommt der Wert nicht von selbst auf 0 zurück oder steigt er, Laufwerk zeitnah austauschen.
+    Maßnahme: Daten regelmäßig sichern und das Laufwerk beobachten.
+
+   ATA Information
+   ---------------
+    Total Sectors . . . . . . . . . . . . . . . . : 3907029168
+    Logical Sector Size . . . . . . . . . . . . . : 512
+    Physical Sector Size . . . . . . . . . . . . . : 4096
+    Nominal Media Rotation Rate . . . . . . . . . : 5400 rpm
+
+   ATA Features
+   ------------
+    S.M.A.R.T. . . . . . . . . . . . . . . . . . . : Not supported, Disabled
+
+   S.M.A.R.T. Details
+   ------------------
+    Overall Health Self-assessment . . . . . . . . : PASSED
+    Short Self-test . . . . . . . . . . . . . . . : Not supported
+
+   S.M.A.R.T.
+   ------------
+No.  Attribute                  Thre.. Value  Worst  Data                Status                  Flags
+1    Raw Read Error Rate        16     100    100    000000000000        OK                      
+5    Reallocated Sector Ct      5      97     97     000000000018        OK                      
+9    Power On Hours             0      56     56     000000009538        OK (Always passing)     
+12   Power Cycle Count          0      99     99     00000000032C        OK (Always passing)     
+187  Reported Uncorrect         0      100    100    000000000000        OK (Always passing)     
+194  Temperature Celsius        0      41     52     000000000029        OK (Always passing)     
+197  Current Pending Sector     0      100    100    000000000003        OK (Always passing)     
+198  Offline Uncorrectable      0      100    100    000000000000        OK (Always passing)     
+
+
+
+
+  -- Partition Information --
+
+Logical Drive                           Total Space         Free Space          Free Space %   Used Space            Disk                Block Size  Files        File System  
+/                                       150,105 MB          114,029 MB           76 %          ####----------------  /                   4096        9830400      61267        
+/data                                   953,869 MB          412,300 MB           43 %          ###########---------  /data               4096        5000000      61267        

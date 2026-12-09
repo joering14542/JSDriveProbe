@@ -17,6 +17,14 @@ Zwei Datenquellen, per Knopfdruck umschaltbar:
 
 HDSentinel ist nicht Teil des Pakets: Die kostenlose Linux-Konsolenversion lädt man bei Bedarf von der Seite des Herstellers (Menü *Hilfe → HDSentinel herunterladen*) und legt sie nach `/usr/local/sbin/HDSentinel`. Ohne sie ist die Schaltfläche *HDSentinel-Werte* ausgegraut; alles andere funktioniert.
 
+## Screenshots
+
+![Übersicht einer gesunden NVMe](docs/screenshot-nvme-de.png)
+![Zusätzliche Auffälligkeiten mit Empfehlungen](docs/screenshot-findings-de.png)
+![S.M.A.R.T.-Tabelle mit hervorgehobenen Zeilen](docs/screenshot-smart-de.png)
+
+*(Demo-Daten. Zum Ausprobieren: `jsdp --file docs/demo/demo_de.txt`)*
+
 Installation, Bedienung und Sicherheitshinweise: siehe [README.md](README.md) (Englisch).
 Kurzfassung: `sudo ./install.sh` (optional `--sudo-user NAME` für Betrieb ohne Passwortabfrage), Start mit `jsdp`.
 
