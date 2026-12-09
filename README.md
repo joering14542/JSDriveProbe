@@ -28,7 +28,8 @@ German and English user interface (HDSentinel's own messages stay in English).
 
 ## Requirements
 
-Python 3, GTK 4 with PyGObject and pycairo, `smartmontools`, `sudo`.
+Python 3, **GTK 4.10 or newer** with PyGObject and pycairo, `smartmontools`, `sudo`.
+GTK 4.10 is included in e.g. Debian 13, Ubuntu 24.04, Linux Mint 22 and Fedora 39+ (not in Ubuntu 22.04 / Linux Mint 21).
 
 ```bash
 # Debian / Ubuntu / Linux Mint

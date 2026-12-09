@@ -25,6 +25,8 @@ HDSentinel ist nicht Teil des Pakets: Die kostenlose Linux-Konsolenversion lädt
 
 *(Demo-Daten. Zum Ausprobieren: `jsdp --file docs/demo/demo_de.txt`)*
 
+Voraussetzung: **GTK 4.10 oder neuer** (z. B. Debian 13, Ubuntu 24.04, Linux Mint 22, Fedora 39+; nicht Ubuntu 22.04 / Linux Mint 21).
+
 Installation, Bedienung und Sicherheitshinweise: siehe [README.md](README.md) (Englisch).
 Kurzfassung: `sudo ./install.sh` (optional `--sudo-user NAME` für Betrieb ohne Passwortabfrage), Start mit `jsdp`.
 

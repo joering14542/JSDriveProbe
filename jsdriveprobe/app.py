@@ -1538,6 +1538,21 @@ def main():
               f'Aufruf: {meta.CMD} [--file REPORT.txt] [--version]\n'
               '  --file REPORT.txt   gespeicherten Bericht offline anzeigen')
         return
+    msg = meta.gtk_message(Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version())
+    if msg:
+        sys.stderr.write(msg + '\n')
+        try:  # auch ohne Terminal (Start aus dem Menue) sichtbar machen
+            def _show(app):
+                d = Gtk.MessageDialog(application=app, modal=True, message_type=Gtk.MessageType.ERROR,
+                                      buttons=Gtk.ButtonsType.CLOSE, text=meta.NAME, secondary_text=msg)
+                d.connect('response', lambda *a: app.quit())
+                d.present()
+            capp = Gtk.Application(application_id=meta.APP_ID)
+            capp.connect('activate', _show)
+            capp.run([sys.argv[0]])
+        except Exception:
+            pass
+        sys.exit(1)
     offline = None
     if '--file' in args:
         try:

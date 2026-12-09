@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'jsdriveprobe'))
 
 import hdsparse  # noqa: E402
+import meta  # noqa: E402
 import i18n  # noqa: E402
 import smartbackend  # noqa: E402
 
@@ -50,6 +51,17 @@ class I18nTest(unittest.TestCase):
 
     def test_about_key(self):
         self.assertIn('{url}', i18n.key('Laufwerksüberwachung für Linux'))
+
+
+class GtkCheckTest(unittest.TestCase):
+    def test_old_gtk_rejected(self):
+        msg = meta.gtk_message(4, 6, 9)
+        self.assertIn('4.10', msg)
+        self.assertIn('4.6.9', msg)
+
+    def test_new_gtk_ok(self):
+        self.assertIsNone(meta.gtk_message(4, 10, 0))
+        self.assertIsNone(meta.gtk_message(4, 18, 1))
 
 
 if __name__ == '__main__':
