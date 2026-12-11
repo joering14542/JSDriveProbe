@@ -61,6 +61,23 @@ def list_disks():
     return res
 
 
+def disk_info(dev):
+    """Stammdaten eines Geraets aus lsblk (ohne Root): vendor, model, serial, rev, size (Bytes), removable."""
+    try:
+        out = subprocess.run(['lsblk', '-dnbP', '-o', 'VENDOR,MODEL,SERIAL,REV,SIZE,RM', dev],
+                             capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return {}
+    kv = dict(re.findall(r'(\w+)="(.*?)"', out.splitlines()[0] if out.strip() else ''))
+    try:
+        size = int(kv.get('SIZE') or 0)
+    except ValueError:
+        size = 0
+    return {'vendor': kv.get('VENDOR', '').strip(), 'model': kv.get('MODEL', '').strip(),
+            'serial': kv.get('SERIAL', '').strip(), 'rev': kv.get('REV', '').strip(),
+            'size': size, 'removable': kv.get('RM') == '1'}
+
+
 def _valid(j):
     sc = j.get('smartctl', {})
     if sc.get('exit_status', 0) & 3:
@@ -93,7 +110,18 @@ def fetch(runner, log):
     log(_('Laufwerke (lsblk): ') + ', '.join(f'{d}({t or "-"})' for d, t in disks))
     with ThreadPoolExecutor(max_workers=4) as ex:
         res = list(ex.map(lambda x: probe(runner, x[0], x[1], log), disks))
-    return [(d, j) for (d, _), j in zip(disks, res) if j]
+    out = []
+    for (d, tran), j in zip(disks, res):
+        if not j:
+            # Geraet ohne S.M.A.R.T. (typisch USB-Stick, Speicherkarte): nur mit Stammdaten auffuehren;
+            # leere Kartenleser (Groesse 0) bleiben weg.
+            info = disk_info(d)
+            if not info.get('size'):
+                continue
+            log(f'{d}: ' + _('keine S.M.A.R.T.-Werte, wird mit Stammdaten aufgeführt'))
+            j = {'_nosmart': True, '_tran': tran, '_info': info}
+        out.append((d, j))
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -337,7 +365,35 @@ def _smart_table(j):
     return s
 
 
+def nosmart_block(num, dev, j):
+    """Block fuer ein Geraet ohne S.M.A.R.T.: nur Stammdaten, bewusst ohne Gesundheits-/Leistungswert."""
+    i = j.get('_info', {})
+    model = ' '.join(x for x in (i.get('vendor'), i.get('model')) if x) or _('Unbekanntes Gerät')
+    tran = j.get('_tran', '')
+    iface = tran.upper() if tran else ('SD/MMC' if dev.startswith('/dev/mmc') else '?')
+    size = i.get('size', 0)
+    s = f'  -- Physical Disk Information - Disk: #{num}: {model} --\n\n'
+    s += '   Hard Disk Summary\n   -------------------\n'
+    for k, v in (('Hard Disk Number', num), ('Hard Disk Device', dev), ('Interface', iface),
+                 ('Hard Disk Model ID', model), ('Firmware Revision', i.get('rev')),
+                 ('Hard Disk Serial Number', i.get('serial')),
+                 ('Total Size', f'{size // MIB} MB' if size else None),
+                 ('Removable Media', 'Yes' if i.get('removable') else None),
+                 ('S.M.A.R.T. Support', 'Not available')):
+        if v not in (None, ''):
+            s += _kv(k, v)
+    s += '\n'
+    for ln in (_('Dieses Gerät meldet keine S.M.A.R.T.-Werte (typisch für USB-Sticks und Speicherkarten). '
+                 'Eine Gesundheitsbewertung ist deshalb nicht möglich.'),
+               _('Ein „OK“ des Controllers sagt bei solchen Geräten nichts über die Flash-Zellen aus. '
+                 'Mit dem Lesetest unten kann das Gerät einmal komplett gelesen werden (nur lesend).')):
+        s += f'    {ln}\n'
+    return s + '\n'
+
+
 def disk_block(num, dev, j):
+    if j.get('_nosmart'):
+        return nosmart_block(num, dev, j)
     nvme = _g(j, 'nvme_smart_health_information_log')
     model = j.get('model_name', '?')
     health, perf, basis, ssd, life, notes = assess(j)
@@ -495,9 +551,9 @@ def partitions():
 
 
 def build_report(results):
-    sc = _g(results[0][1], 'smartctl', 'version', default=[]) if results else []
+    sc = next((_g(j, 'smartctl', 'version', default=[]) for _d, j in results if not j.get('_nosmart')), [])
     s = '  -- General Information --\n\n   Application Information\n   -------------------------\n'
-    s += _kv('Installed Version', 'smartctl ' + '.'.join(map(str, sc)) + _(' (eigene Auswertung)'))
+    s += _kv('Installed Version', 'smartctl' + (' ' + '.'.join(map(str, sc)) if sc else '') + _(' (eigene Auswertung)'))
     s += _kv('Current Date And Time', time.strftime('%d-%m-%y %H:%M:%S'))
     s += '\n   Computer Information\n   ----------------------\n'
     s += _kv('Computer Name', socket.gethostname())

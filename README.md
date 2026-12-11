@@ -13,7 +13,7 @@ Two data sources, switchable with one click:
 
 German and English user interface (HDSentinel's own messages stay in English).
 
-> **Status: early test version (0.2.3).** Feedback and reports for unsupported drives are welcome.
+> **Status: early test version (0.3.0).** Feedback and reports for unsupported drives are welcome.
 >
 > JSDriveProbe is an independent, unofficial project. It is not affiliated with H.D.S. Hungary.
 > Health percentages of the own analysis are a heuristic and **no substitute for backups**.
@@ -77,6 +77,10 @@ jsdp --version
 Top right: switch the data source (**HDSentinel / Own values**) and the language (**DE / EN**).
 File menu → Settings: HDSentinel path, device selection (`-dev/-devs/-onlydevs/-nodevs`), refresh interval.
 With the HDSentinel source you can also set the acoustic level (AAM) of supported drives.
+
+USB sticks and memory cards usually report no S.M.A.R.T. values. They are listed with their basic data (no health value, a
+controller "OK" would be meaningless). On the *Overview* tab a **read test** reads the whole device once (read-only, needs sudo)
+and reports read errors and speed. It does not detect write errors or counterfeit capacities.
 
 ## Security notes
 

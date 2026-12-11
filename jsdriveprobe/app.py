@@ -26,6 +26,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hdsinstall  # noqa: E402
+import readtest  # noqa: E402
 import hdsparse  # noqa: E402
 import i18n  # noqa: E402
 import smartbackend  # noqa: E402
@@ -373,6 +374,10 @@ class MainWindow(Gtk.ApplicationWindow):
         self.last_raw = ''
         self.updated = None
 
+        self.rt = {}                      # Geraet -> Zustand/Ergebnis des Lesetests
+        self.rt_running = None
+        self.rt_cancel = threading.Event()
+        self.connect('close-request', lambda *a: (self.rt_cancel.set(), False)[1])
         self._actions()
         self._build()
         self.log(_('Programm gestartet.'))
@@ -793,13 +798,34 @@ class MainWindow(Gtk.ApplicationWindow):
         g.attach(self.hintbox, 0, 5, 4, 1)
         self.actions_lbl = self._label('', True)
         g.attach(self.actions_lbl, 0, 6, 4, 1)
+        # Lesetest (nur fuer Geraete ohne S.M.A.R.T., z.B. USB-Sticks)
+        self.rtbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.rtbox.add_css_class('hintbox')
+        self.rtbox.append(self._label(_('Lesetest (nur lesend)'), True))
+        rtinfo = Gtk.Label(xalign=0, wrap=True, label=_(i18n.key('Liest das Gerät einmal komplett')))
+        self.rtbox.append(rtinfo)
+        rrow = Gtk.Box(spacing=8)
+        self.rt_start = Gtk.Button(label=_('Lesetest starten'))
+        self.rt_stop = Gtk.Button(label=_('Abbrechen'))
+        self.rt_bar = Bar(hexpand=True)
+        self.rt_bar.add_css_class('good')
+        rrow.append(self.rt_start)
+        rrow.append(self.rt_stop)
+        rrow.append(self.rt_bar)
+        self.rtbox.append(rrow)
+        self.rt_res = Gtk.Label(xalign=0, wrap=True, selectable=True)
+        self.rtbox.append(self.rt_res)
+        self.rt_start.connect('clicked', lambda *a: self.readtest_start())
+        self.rt_stop.connect('clicked', lambda *a: self.rt_cancel.set())
+        self.rtbox.set_visible(False)
+        g.attach(self.rtbox, 0, 7, 4, 1)
         self.facts = Gtk.Grid(column_spacing=14, row_spacing=3)
-        g.attach(self.facts, 0, 7, 4, 1)
+        g.attach(self.facts, 0, 8, 4, 1)
         self.hchart = Chart('%', 0, 100)
         hb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         hb.append(self._label(_('Gesundheit (%) im Verlauf'), True))
         hb.append(self.hchart)
-        g.attach(hb, 0, 8, 4, 1)
+        g.attach(hb, 0, 9, 4, 1)
         g.set_vexpand(True)
         sw = Gtk.ScrolledWindow()
         sw.set_child(g)
@@ -961,6 +987,101 @@ class MainWindow(Gtk.ApplicationWindow):
         win.present()
         entry.grab_focus()
 
+    # ---------------- Lesetest
+    def update_rt_ui(self):
+        d = self.cur()
+        show = bool(d and d.nosmart and not self.offline)
+        self.rtbox.set_visible(show)
+        if not show:
+            return
+        st = self.rt.get(d.device, {})
+        running = self.rt_running == d.device
+        self.rt_start.set_sensitive(self.rt_running is None)
+        self.rt_stop.set_visible(running)
+        self.rt_bar.set_visible(running or st.get('frac') is not None)
+        self.rt_bar.set_fraction(st.get('frac') or 0)
+        self.rt_bar.set_text(st.get('bar', ''))
+        self.rt_res.set_text(st.get('text', ''))
+
+    def readtest_start(self):
+        d = self.cur()
+        if not d or not d.nosmart or self.rt_running:
+            return
+        dev = d.device
+        total = int(hdsparse.num(d.get('Total Size'), 0) * 1048576)
+        try:
+            argv = readtest.dd_argv(dev)
+        except ValueError:
+            self.error(_('Lesetest'), _('Dieses Gerät kann nicht getestet werden.'))
+            return
+
+        def go():
+            self.rt_running = dev
+            self.rt_cancel = threading.Event()
+            cancel = self.rt_cancel
+            self.rt[dev] = {'frac': 0.0, 'bar': '0 %', 'text': _('Lesetest läuft …')}
+            self.log(_('Lesetest gestartet: ') + dev)
+            self.update_rt_ui()
+            pre, stdin = self.runner.prefix()
+
+            def prog(b, t):
+                GLib.idle_add(self._rt_progress, dev, b, t)
+
+            def work():
+                try:
+                    res = readtest.run(dev, total, prefix=pre, stdin=stdin, progress=prog, cancel=cancel)
+                except Exception as e:
+                    res = {'error': str(e) or e.__class__.__name__}
+                GLib.idle_add(self._rt_done, dev, res)
+            threading.Thread(target=work, daemon=True).start()
+        self.with_auth(go, argv)
+
+    def _rt_progress(self, dev, b, total):
+        st = self.rt.setdefault(dev, {})
+        frac = min(1.0, b / total) if total else 0.0
+        st['frac'] = frac
+        st['bar'] = f'{frac * 100:.0f} %  ({b / 1e9:.1f} / {total / 1e9:.1f} GB)'
+        if self.rt_running == dev:
+            self.update_rt_ui()
+        return False
+
+    @staticmethod
+    def rt_text(res):
+        if res.get('error'):
+            return _('Lesetest fehlgeschlagen: ') + res['error']
+        if not res.get('bytes') and not res.get('cancelled'):
+            return _('Lesetest fehlgeschlagen: ') + ' '.join(res.get('tail') or []) [:300]
+        line = _('Gelesen: {b:.2f} GB von {t:.2f} GB in {s:.0f} s  |  Ø {a:.1f} MB/s').format(
+            b=res['bytes'] / 1e9, t=(res.get('total') or 0) / 1e9, s=res['seconds'], a=res['avg_mbs'])
+        if res.get('min_mbs') is not None:
+            line += _('  |  langsamste Phase {m:.1f} MB/s').format(m=res['min_mbs'])
+        if res.get('cancelled'):
+            return _('Abgebrochen. ') + line
+        n = res['errors']
+        if n:
+            verdict = _('⚠ {n} Lesefehler! Der Datenträger ist beschädigt oder defekt – wichtige Daten jetzt sichern '
+                        'und das Gerät ersetzen.').format(n=n)
+        elif res.get('complete'):
+            verdict = _(i18n.key('Keine Lesefehler gefunden'))
+        else:
+            verdict = _('Der Test endete vorzeitig (Rückgabecode {rc}); das Ergebnis ist unvollständig.').format(
+                rc=res.get('rc'))
+        return verdict + '\n' + line
+
+    def _rt_done(self, dev, res):
+        self.rt_running = None
+        text = self.rt_text(res)
+        st = self.rt.setdefault(dev, {})
+        st['text'] = text
+        st['bar'] = '' if res.get('error') else st.get('bar', '')
+        if res.get('error') or (not res.get('bytes') and not res.get('cancelled')):
+            st['frac'] = None
+        if self.runner.password is not None and 'sudo' in text.lower() and not res.get('bytes'):
+            self.runner.password = None  # falsches/abgelaufenes Passwort nicht behalten
+        self.log(_('Lesetest beendet: ') + dev + ' – ' + text.replace('\n', ' '))
+        self.update_rt_ui()
+        return False
+
     # ---------------- Daten holen
     def _busy(self, on):
         self.busy = on
@@ -1001,6 +1122,9 @@ class MainWindow(Gtk.ApplicationWindow):
     def refresh(self):
         if self.offline:
             return self.load_file(self.offline)
+        if self.rt_running:
+            self.set_status(_('Lesetest läuft – Aktualisierung pausiert.'))
+            return
         if self.busy:
             return
         if self.smart_mode():
@@ -1125,7 +1249,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 pb = Bar(hexpand=True)
                 if txt == 'health':
                     pb.set_fraction((val or 0) / 100)
-                    pb.set_text('?' if val is None else f'{val} %')
+                    pb.set_text(_('keine Werte') if d.nosmart else '?' if val is None else f'{val} %')
                 else:
                     pb.set_fraction(min(1, (val or 0) / 80))
                     pb.set_text('?' if val is None else f'{val} °C')
@@ -1187,7 +1311,8 @@ class MainWindow(Gtk.ApplicationWindow):
             pb.set_fraction((pct or 0) / 100)
             pb.set_text('?' if pct is None else f'{pct} %')
         self.ov_perf_txt.set_text(i18n.loc(d.performance[1]))
-        self.ov_health_txt.set_text(i18n.loc(d.health[1]))
+        self.ov_health_txt.set_text(_('keine S.M.A.R.T.-Werte') if d.nosmart else i18n.loc(d.health[1]))
+        self.update_rt_ui()
         self._set_temp_bar(self.ov['temp'], d.temperature)
         self._set_temp_bar(self.ov['maxtemp'], d.max_temperature)
 

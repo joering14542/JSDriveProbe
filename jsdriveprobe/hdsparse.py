@@ -88,8 +88,15 @@ class Disk:
         return self._pct('Performance')
 
     @property
+    def nosmart(self):
+        """Geraet ohne S.M.A.R.T. (z.B. USB-Stick): keine Gesundheitsbewertung moeglich."""
+        return self.summary.get('S.M.A.R.T. Support', '').lower() == 'not available'
+
+    @property
     def kind(self):
         iface = self.summary.get('Interface', '')
+        if self.nosmart:
+            return 'USB' if 'usb' in iface.lower() else 'Flash'
         if 'nvme' in iface.lower():
             return 'NVMe'
         blob = ' '.join(self.text).lower()

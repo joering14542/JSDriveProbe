@@ -204,6 +204,8 @@ EN = {
     'mit einer Empfehlung versehen. Die Schaltfläche „Eigene Werte“ zeigt diese Auswertung.\n\n'
     'Berichte: „Bericht als Text speichern“ legt die Werte in einer Textdatei ab; mit  --file report.txt  '
     'oder dem Ordner-Symbol lässt sie sich später offline ansehen.\n\n'
+    'USB-Sticks und Speicherkarten melden meist keine S.M.A.R.T.-Werte. Sie werden trotzdem mit Stammdaten '
+    'angezeigt (ohne Gesundheitswert); ein Lesetest liest sie einmal komplett und meldet Lesefehler und Geschwindigkeit.\n\n'
     'Optional: HDSentinel\n'
     'Ist die kostenlose Linux-Konsolenversion von HDSentinel installiert, kann zusätzlich „HDSentinel-Werte“ '
     'gewählt werden. Dann ruft das Programm auf:\n\n'
@@ -219,6 +221,8 @@ EN = {
         'with a recommendation. The button "Own values" shows this analysis.\n\n'
         'Reports: "Save report as text" stores the values in a text file; with  --file report.txt  '
         'or the folder icon it can be viewed offline later.\n\n'
+        'USB sticks and memory cards usually report no S.M.A.R.T. values. They are still listed with their basic '
+        'data (without a health value); a read test reads them completely once and reports read errors and speed.\n\n'
         'Optional: HDSentinel\n'
         'If the free Linux console edition of HDSentinel is installed, "HDSentinel values" can be selected '
         'as well. The program then calls:\n\n'
@@ -407,3 +411,47 @@ EN.update({
 })
 
 EN['Das Lesen der Laufwerksdaten benötigt Administratorrechte (sudo).'] = 'Reading the drive data needs administrator rights (sudo).'
+
+
+EN.update({
+    'keine S.M.A.R.T.-Werte, wird mit Stammdaten aufgeführt': 'no S.M.A.R.T. values, listed with basic data only',
+    'Unbekanntes Gerät': 'Unknown device',
+    'Dieses Gerät meldet keine S.M.A.R.T.-Werte (typisch für USB-Sticks und Speicherkarten). '
+    'Eine Gesundheitsbewertung ist deshalb nicht möglich.':
+        'This device reports no S.M.A.R.T. values (typical for USB sticks and memory cards). '
+        'A health assessment is therefore not possible.',
+    'Ein „OK“ des Controllers sagt bei solchen Geräten nichts über die Flash-Zellen aus. '
+    'Mit dem Lesetest unten kann das Gerät einmal komplett gelesen werden (nur lesend).':
+        'An "OK" from the controller says nothing about the flash cells on such devices. '
+        'The read test below reads the whole device once (read-only).',
+    'Lesetest (nur lesend)': 'Read test (read-only)',
+    'Liest das Gerät einmal komplett und meldet Lesefehler und Geschwindigkeit. Es wird nichts geschrieben; '
+    'die Daten auf dem Gerät bleiben unverändert. Das dauert je nach Größe und Geschwindigkeit einige Minuten '
+    'bis Stunden. Administratorrechte (sudo) sind nötig.':
+        'Reads the whole device once and reports read errors and speed. Nothing is written; the data on the '
+        'device stays unchanged. Depending on size and speed this takes minutes to hours. Administrator rights '
+        '(sudo) are required.',
+    'Lesetest starten': 'Start read test',
+    'keine Werte': 'no values',
+    'keine S.M.A.R.T.-Werte': 'no S.M.A.R.T. values',
+    'Lesetest läuft – Aktualisierung pausiert.': 'Read test running – refresh paused.',
+    'Lesetest': 'Read test',
+    'Dieses Gerät kann nicht getestet werden.': 'This device cannot be tested.',
+    'Lesetest läuft …': 'Read test running …',
+    'Lesetest gestartet: ': 'Read test started: ',
+    'Lesetest fehlgeschlagen: ': 'Read test failed: ',
+    'Gelesen: {b:.2f} GB von {t:.2f} GB in {s:.0f} s  |  Ø {a:.1f} MB/s':
+        'Read: {b:.2f} GB of {t:.2f} GB in {s:.0f} s  |  avg {a:.1f} MB/s',
+    '  |  langsamste Phase {m:.1f} MB/s': '  |  slowest phase {m:.1f} MB/s',
+    'Abgebrochen. ': 'Cancelled. ',
+    '⚠ {n} Lesefehler! Der Datenträger ist beschädigt oder defekt – wichtige Daten jetzt sichern '
+    'und das Gerät ersetzen.':
+        '⚠ {n} read error(s)! The device is damaged or defective – back up important data now and replace it.',
+    'Keine Lesefehler gefunden. Hinweis: Der Test prüft nur das Lesen; Schreibfehler oder gefälschte '
+    'Kapazitäten (Fake-Sticks) erkennt er nicht.':
+        'No read errors found. Note: the test only checks reading; it does not detect write errors or '
+        'fake capacities (counterfeit sticks).',
+    'Der Test endete vorzeitig (Rückgabecode {rc}); das Ergebnis ist unvollständig.':
+        'The test ended early (return code {rc}); the result is incomplete.',
+    'Lesetest beendet: ': 'Read test finished: ',
+})

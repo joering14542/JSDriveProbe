@@ -10,7 +10,7 @@ Zwei Datenquellen, per Knopfdruck umschaltbar:
 * **Eigene Werte** – auf Basis von `smartctl`. Die Gesundheit wird *auf Basis der ausgelesenen Werte berechnet*;
   zusätzliche Auffälligkeiten, die HDSentinel nicht meldet, werden hervorgehoben und mit einer Empfehlung versehen.
 
-> **Status: frühe Testversion (0.2.3).** Rückmeldungen und Berichte zu nicht erkannten Laufwerken sind willkommen.
+> **Status: frühe Testversion (0.3.0).** Rückmeldungen und Berichte zu nicht erkannten Laufwerken sind willkommen.
 >
 > JSDriveProbe ist ein unabhängiges, inoffizielles Projekt und nicht mit H.D.S. Hungary verbunden.
 > Die berechneten Prozentwerte sind eine Heuristik und **kein Ersatz für Datensicherung**.
@@ -31,3 +31,7 @@ Installation, Bedienung und Sicherheitshinweise: siehe [README.md](README.md) (E
 Kurzfassung: `sudo ./install.sh` (optional `--sudo-user NAME` für Betrieb ohne Passwortabfrage), Start mit `jsdp`.
 
 Lizenz: GPL-3.0-or-later, © 2026 Joern Schlichting.
+
+USB-Sticks und Speicherkarten melden meist keine S.M.A.R.T.-Werte. Sie werden trotzdem mit Stammdaten angezeigt (ohne Gesundheitswert,
+denn ein „OK“ des Controllers wäre wertlos). Auf der Karte *Übersicht* liest ein **Lesetest** das Gerät einmal komplett (nur lesend, sudo nötig)
+und meldet Lesefehler und Geschwindigkeit. Schreibfehler oder gefälschte Kapazitäten erkennt er nicht.

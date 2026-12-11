@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 – 2026-12-11
+- Drives without S.M.A.R.T. (typically USB sticks and memory cards) are now listed with basic data (vendor, model, serial, size) and
+  an explicit note instead of being silently omitted. No health value is shown (a controller "OK" would be meaningless).
+- New read-only read test for such devices (Overview tab): reads the whole device once with `dd`, reports read errors and speed, can be cancelled.
+
 ## 0.2.3 – 2026-12-09
 - Password dialog text now matches the active data source; the "HDSentinel is optional" hint no longer appears on top of it.
 - Clear bilingual message when no graphical display is reachable (e.g. started via su/ssh from another session).

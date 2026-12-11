@@ -2,8 +2,8 @@
 """Zentrale Programmangaben (Name, Version, Autor, Links)."""
 NAME = 'JSDriveProbe'
 CMD = 'jsdp'
-VERSION = '0.2.3'
-RELEASE_DATE = '2026-12-09'
+VERSION = '0.3.0'
+RELEASE_DATE = '2026-12-11'
 YEAR = '2026'
 AUTHOR = 'Joern Schlichting'
 LICENSE = 'GPL-3.0-or-later'

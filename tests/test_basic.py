@@ -64,5 +64,36 @@ class GtkCheckTest(unittest.TestCase):
         self.assertIsNone(meta.gtk_message(4, 18, 1))
 
 
+class NoSmartTest(unittest.TestCase):
+    def test_stick_block(self):
+        j = {'_nosmart': True, '_tran': 'usb',
+             '_info': {'vendor': 'Generic', 'model': 'Flash Disk', 'serial': 'E', 'rev': '8.07',
+                       'size': 8074035200, 'removable': True}}
+        _g, disks, _p = hdsparse.parse_report(smartbackend.build_report([('/dev/sdd', j)]))
+        d = disks[0]
+        self.assertTrue(d.nosmart)
+        self.assertEqual(d.kind, 'USB')
+        self.assertEqual(d.level(), 'unknown')
+        self.assertIsNone(d.health[0])
+        self.assertEqual(d.model, 'Generic Flash Disk')
+
+    def test_readtest(self):
+        import tempfile
+        import readtest
+        f = tempfile.NamedTemporaryFile(delete=False)
+        f.write(b'x' * 4 * 1048576)
+        f.close()
+        try:
+            res = readtest.run('x', 4 * 1048576, argv=['dd', f'if={f.name}', 'of=/dev/null', 'bs=1M',
+                                                        'status=progress'])
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(res['rc'], 0)
+        self.assertEqual(res['errors'], 0)
+        self.assertTrue(res['complete'])
+        with self.assertRaises(ValueError):
+            readtest.dd_argv('/dev/sda1')
+
+
 if __name__ == '__main__':
     unittest.main()
